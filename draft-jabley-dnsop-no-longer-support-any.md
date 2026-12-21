@@ -190,7 +190,7 @@ that could be mitigated by dropping support for ANY queries.
 
 # IANA Considerations
 
-## Update References for RRTYPE 255
+## Update References for RRType 255
 
 The IANA is directed to update the "Resource Record (RR) TYPEs"
 subregistry of the "Domain Name System (DNS) Parameters" registry
