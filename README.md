@@ -4,16 +4,16 @@
 
 This is the working area for the individual Internet-Draft, "Continuing to Reduce Support for ANY Queries in the DNS"
 
-* [Editor's Copy](https://ableyjoe.github.io/draft-jabley-dnsop-no-longer-support-any/#go.draft-jabley-dnsop-no-longer-support-any.html)
+* [Editor's Copy](https://draft-jabley.github.io/draft-jabley-dnsop-no-longer-support-any/#go.draft-jabley-dnsop-no-longer-support-any.html)
 * [Datatracker Page](https://datatracker.ietf.org/doc/draft-jabley-dnsop-no-longer-support-any)
 * [Individual Draft](https://datatracker.ietf.org/doc/html/draft-jabley-dnsop-no-longer-support-any)
-* [Compare Editor's Copy to Individual Draft](https://ableyjoe.github.io/draft-jabley-dnsop-no-longer-support-any/#go.draft-jabley-dnsop-no-longer-support-any.diff)
+* [Compare Editor's Copy to Individual Draft](https://draft-jabley.github.io/draft-jabley-dnsop-no-longer-support-any/#go.draft-jabley-dnsop-no-longer-support-any.diff)
 
 
 ## Contributing
 
 See the
-[guidelines for contributions](https://github.com/ableyjoe/draft-jabley-dnsop-no-longer-support-any/blob/main/CONTRIBUTING.md).
+[guidelines for contributions](https://github.com/draft-jabley/draft-jabley-dnsop-no-longer-support-any/blob/main/CONTRIBUTING.md).
 
 The contributing file also has tips on how to make contributions, if you
 don't already know how to do that.

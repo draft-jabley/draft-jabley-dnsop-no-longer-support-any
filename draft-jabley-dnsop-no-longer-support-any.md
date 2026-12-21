@@ -20,8 +20,8 @@ venue:
   type: "Working Group"
   mail: "dnsop@ietf.org"
   arch: "https://mailarchive.ietf.org/arch/browse/dnsop/"
-  github: "ableyjoe/draft-jabley-dnsop-no-longer-support-any"
-  latest: "https://ableyjoe.github.io/draft-jabley-dnsop-no-longer-support-any/draft-jabley-dnsop-no-longer-support-any.html"
+  github: "draft-jabley/draft-jabley-dnsop-no-longer-support-any"
+  latest: "https://draft-jabley.github.io/draft-jabley-dnsop-no-longer-support-any/draft-jabley-dnsop-no-longer-support-any.html"
 
 author:
  -
