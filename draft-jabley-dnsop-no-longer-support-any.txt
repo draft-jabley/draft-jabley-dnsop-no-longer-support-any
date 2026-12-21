@@ -6,8 +6,8 @@ Domain Name System Operations                                   J. Abley
 Internet-Draft                                                Cloudflare
 Updates: RFC 1034, RFC 1035, RFC 8482 (if                    B. Haberman
          approved)                                                Fastly
-Intended status: Standards Track                           6 August 2026
-Expires: 7 February 2027
+Intended status: Standards Track                        21 December 2026
+Expires: 24 June 2027
 
 
         Continuing to Reduce Support for ANY Queries in the DNS
@@ -30,11 +30,11 @@ About This Document
 
    This note is to be removed before publishing as an RFC.
 
-   The latest revision of this draft can be found at
-   https://ableyjoe.github.io/draft-jabley-dnsop-no-longer-support-any/
-   draft-jabley-dnsop-no-longer-support-any.html.  Status information
-   for this document may be found at https://datatracker.ietf.org/doc/
-   draft-jabley-dnsop-no-longer-support-any/.
+   The latest revision of this draft can be found at https://draft-
+   jabley.github.io/draft-jabley-dnsop-no-longer-support-any/draft-
+   jabley-dnsop-no-longer-support-any.html.  Status information for this
+   document may be found at https://datatracker.ietf.org/doc/draft-
+   jabley-dnsop-no-longer-support-any/.
 
    Discussion of this document takes place on the Domain Name System
    Operations Working Group mailing list (mailto:dnsop@ietf.org), which
@@ -42,7 +42,8 @@ About This Document
    Subscribe at https://www.ietf.org/mailman/listinfo/dnsop/.
 
    Source for this draft and an issue tracker can be found at
-   https://github.com/ableyjoe/draft-jabley-dnsop-no-longer-support-any.
+   https://github.com/draft-jabley/draft-jabley-dnsop-no-longer-support-
+   any.
 
 Status of This Memo
 
@@ -59,7 +60,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 February 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
