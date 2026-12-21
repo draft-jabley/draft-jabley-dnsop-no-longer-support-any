@@ -86,7 +86,7 @@ Table of Contents
      4.2.  Do not respond to ANY queries without good reason
    5.  Security Considerations
    6.  IANA Considerations
-     6.1.  Update References for RRTYPE 255
+     6.1.  Update References for RRType 255
      6.2.  Registration of Extended DNS Error Code
    7.  References
      7.1.  Normative References
@@ -230,7 +230,7 @@ Table of Contents
 
 6.  IANA Considerations
 
-6.1.  Update References for RRTYPE 255
+6.1.  Update References for RRType 255
 
    The IANA is directed to update the "Resource Record (RR) TYPEs"
    subregistry of the "Domain Name System (DNS) Parameters" registry
