@@ -361,7 +361,12 @@ in the registry entry for type 255.
 # Acknowledgments
 {:numbered="false"}
 
-Your name here, etc.
+Robert Edmonds asked how resolvers would react to NotImp, pointed out
+the conflict with RFC 8906 and suggested separate guidance for each kind
+of DNS software. Ondřej Surý suggested dealing with recursive resolvers
+first, and explained why NODATA is not a safe response. Ray Bellis,
+Shumon Huque, Evan Hunt, Michael Richardson and Andrew Sullivan also
+provided helpful comments on the dnsop mailing list and at IETF 127.
 
 This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
