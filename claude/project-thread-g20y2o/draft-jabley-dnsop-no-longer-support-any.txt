@@ -6,9 +6,8 @@ Domain Name System Operations                                   J. Abley
 Internet-Draft                                                Cloudflare
 Updates: RFC 1034, RFC 1035, RFC 8482, RFC 8906              B. Haberman
          (if approved)                                            Fastly
-Intended status: Standards Track                                R. Weber
-Expires: 27 June 2027                                Akamai Technologies
-                                                        24 December 2026
+Intended status: Standards Track                        24 December 2026
+Expires: 27 June 2027
 
 
         Continuing to Reduce Support for ANY Queries in the DNS
@@ -466,8 +465,6 @@ Appendix B.  Change History
 
 B.1.  draft-jabley-dnsop-no-longer-support-any-01
 
-   Added Ralf Weber as an author.
-
    Separated the guidance for new protocols, applications and stub
    resolvers, recursive resolvers, and authoritative servers.  Recursive
    resolvers are now advised to stop sending ANY queries and to answer
@@ -516,8 +513,3 @@ Authors' Addresses
    Brian Haberman
    Fastly
    Email: brian@innovationslab.net
-
-
-   Ralf Weber
-   Akamai Technologies
-   Email: rweber@akamai.com
