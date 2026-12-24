@@ -169,7 +169,7 @@ on ANY queries. In such circumstances they MAY respond using RRSets
 that they already hold in their caches. If their caches hold no RRSets
 for the QNAME, they SHOULD respond with RCODE=4 (NotImp). They MUST NOT
 send a NODATA response unless they know that no RRSet of any type exists
-at the QNAME.
+at the QNAME, i.e. the QNAME matches an empty non-terminal.
 
 If the query included an OPT RR {{!RFC6891}}, a response with RCODE=4
 (NotImp) SHOULD include the Extended DNS Error {{!RFC8914}} INFO-CODE
@@ -361,7 +361,12 @@ in the registry entry for type 255.
 # Acknowledgments
 {:numbered="false"}
 
-Your name here, etc.
+Robert Edmonds asked how resolvers would react to NotImp, pointed out
+the conflict with RFC 8906 and suggested separate guidance for each kind
+of DNS software. Ondřej Surý suggested dealing with recursive resolvers
+first, and explained why NODATA is not a safe response. Ray Bellis,
+Shumon Huque, Evan Hunt, Michael Richardson and Andrew Sullivan also
+provided helpful comments on the dnsop mailing list and at IETF 127.
 
 This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
