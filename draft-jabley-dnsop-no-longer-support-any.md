@@ -169,7 +169,7 @@ on ANY queries. In such circumstances they MAY respond using RRSets
 that they already hold in their caches. If their caches hold no RRSets
 for the QNAME, they SHOULD respond with RCODE=4 (NotImp). They MUST NOT
 send a NODATA response unless they know that no RRSet of any type exists
-at the QNAME.
+at the QNAME, i.e. the QNAME matches an empty non-terminal.
 
 If the query included an OPT RR {{!RFC6891}}, a response with RCODE=4
 (NotImp) SHOULD include the Extended DNS Error {{!RFC8914}} INFO-CODE
