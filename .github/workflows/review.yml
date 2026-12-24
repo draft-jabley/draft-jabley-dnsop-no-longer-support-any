@@ -1,0 +1,84 @@
+# A review of the draft by a second model, Lumo, using the review tool in
+# strandkip/conventions with a brief written for Internet-Drafts. Add the
+# label "review" to a pull request to ask for one. The whole draft is
+# reviewed as it stands on the pull request's branch, not just the change.
+#
+# The job that holds the API key can read the repository and write
+# nothing. The job that posts the review never sees the key.
+
+name: review
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      github.event.label.name == 'review' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    # Three tries of up to ten minutes each, and four between them.
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: draft
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: strandkip/conventions
+          path: conventions
+          persist-credentials: false
+      # The tool sends the conventions for code from these paths. Give it
+      # the brief for a draft, and the text that the draft cites, instead.
+      - name: Gather the background
+        run: |
+          c=$RUNNER_TEMP/context
+          mkdir -p "$c/review" "$c/decisions"
+          cp draft/.github/review/brief.md "$c/review/brief-tree.md"
+          sh draft/.github/review/fetch draft/.github/review/sources \
+              >"$RUNNER_TEMP/sources.txt"
+          cat draft/.github/review/background.md "$RUNNER_TEMP/sources.txt" \
+              >"$c/CONVENTIONS.md"
+          echo "None for this repository." >"$c/decisions/README.md"
+      - name: Review
+        env:
+          REVIEW_API_KEY: ${{ secrets.LUMO_API_KEY }}
+        run: |
+          cd draft
+          sh ../conventions/tools/review -a -c "$RUNNER_TEMP/context" \
+              -s 300000 -t 12000 \
+              -o "$RUNNER_TEMP/review.md" 'draft-*.md'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review
+          path: ${{ runner.temp }}/review.md
+          retention-days: 30
+
+  comment:
+    needs: review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: review
+          path: ${{ runner.temp }}/review
+      - name: Post the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          FILE: ${{ runner.temp }}/review/review.md
+        run: |
+          gh api "repos/$REPO/issues/$PR/comments" -F "body=@$FILE" >/dev/null
+          # Take the label off, so that putting it back asks again.
+          gh api -X DELETE "repos/$REPO/issues/$PR/labels/review" >/dev/null || :

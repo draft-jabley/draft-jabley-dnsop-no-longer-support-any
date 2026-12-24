@@ -1,0 +1,12 @@
+# Documents that the draft relies on, sent to the reviewer with it, since
+# it can fetch nothing itself. Each line is a document and the numbers of
+# the sections to send, or nothing after the document to send all of it.
+rfc1034 3.7.1 4.3.2
+rfc1035 3.2.3 4.1.1
+rfc6895 2.3 3.1
+rfc8482
+rfc8906 3.1.2 7
+rfc8914 2 3 4.22
+rfc9471 3
+rfc9520 2 3
+draft-sury-dnsop-rrsig-refused-00
