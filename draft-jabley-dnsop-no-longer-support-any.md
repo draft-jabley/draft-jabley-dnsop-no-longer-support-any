@@ -166,8 +166,10 @@ Recursive resolvers and forwarders SHOULD respond to ANY queries with
 RCODE=4 (NotImp) unless they have a specific local reason to respond
 differently, such as a need to support clients that are known to depend
 on ANY queries. In such circumstances they MAY respond using RRSets
-that they already hold in their caches. They MUST NOT send a NODATA
-response simply because their caches hold no RRSets for the QNAME.
+that they already hold in their caches. If their caches hold no RRSets
+for the QNAME, they SHOULD respond with RCODE=4 (NotImp). They MUST NOT
+send a NODATA response unless they know that no RRSet of any type exists
+at the QNAME.
 
 If the query included an OPT RR {{!RFC6891}}, a response with RCODE=4
 (NotImp) SHOULD include the Extended DNS Error {{!RFC8914}} INFO-CODE
@@ -197,8 +199,8 @@ resolver that caches it could conclude that no RRSets of any type
 exist at that name.
 
 An ANY query for a name that has been delegated to other servers is
-answered with a referral, as it would be for any other QTYPE, including
-any glue that {{!RFC9471}} requires.
+answered with a referral, as it would be for any other QTYPE, with glue
+as specified in {{!RFC9471}}.
 
 ## Servers with Both Roles
 
@@ -213,7 +215,11 @@ others.
 QTYPE 255 as matching, or requesting, all records. {{Section 4.3.2 of
 !RFC1034}} specifies how a server finds them. This document updates
 those specifications such that recursive resolvers are no longer
-expected to answer ANY queries.
+expected to answer ANY queries. A recursive resolver that follows the
+advice in {{resolvers}} sends its response without applying the
+algorithm in {{Section 4.3.2 of !RFC1034}}. That algorithm is unchanged
+for authoritative servers, other than as already updated by
+{{!RFC8482}}.
 
 {{Section 4 of !RFC8482}} describes optional behaviour for DNS
 responders. This document recommends that behaviour for authoritative
@@ -226,8 +232,9 @@ recursive resolvers do not send ANY queries.
 to queries for unimplemented Meta-RR types, but not for other
 unimplemented types. {{Section 3.1 of !RFC6895}} classifies ANY as a
 QTYPE and not as a Meta-TYPE. This document updates {{!RFC8906}} to
-allow RCODE=4 (NotImp) in response to ANY queries. The treatment of
-other QTYPEs is unchanged.
+allow RCODE=4 (NotImp) in response to ANY queries. {{guidance}}
+describes which servers should make use of that. The treatment of other
+QTYPEs is unchanged.
 
 # Security Considerations
 
@@ -249,6 +256,12 @@ receive more queries as a result, since a recursive resolver might
 repeat the query to every server for the zone and has no answer to
 cache. An attacker could use this to increase the load on those
 servers. The advice in {{authoritative}} avoids this.
+
+A stub resolver that receives RCODE=4 (NotImp) might similarly repeat
+the query to each of the recursive resolvers that it has been configured
+to use. The number of extra queries is limited by the number of those
+resolvers, and none of them result in queries to authoritative servers
+if the resolvers follow the advice in {{resolvers}}.
 
 ANY queries can be used to inspect the cache of a recursive server,
 and this might provide insight into query patterns for users of
@@ -295,11 +308,17 @@ the ANY queries that it sent to the authoritative servers were counted.
 {: title="ANY queries sent upstream for one client query"}
 
 When the response was NotImp, both resolvers tried all four servers.
-Neither had an answer to cache for later queries. When the query was
-repeated 1.5 seconds later, BIND 9 tried all four servers again. Unbound
-answered repeated queries with SERVFAIL for around five seconds, and
-then tried again. When the response contained an RRSet, both resolvers
-answered repeated queries from the cache.
+BIND 9 sent one query to each. Unbound sent ten to each, half of them
+without an OPT RR, all for the same QNAME. Neither resolver obtained an
+answer to the ANY query that it could cache. When the client query was
+repeated 1.5 seconds later, BIND 9 tried all four servers again, while
+Unbound continued to respond with SERVFAIL for around five seconds
+without sending any more queries. After that, Unbound responded with an A
+RRSet, if it had one in its cache for the QNAME. If it did not, it
+queried all four servers again.
+
+When the response contained an RRSet, both resolvers answered repeated
+queries from the cache.
 
 Other resolvers, other versions and other configurations might behave
 differently. These results are nevertheless enough to suggest that if
