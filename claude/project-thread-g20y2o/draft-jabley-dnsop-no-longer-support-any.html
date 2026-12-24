@@ -1367,8 +1367,10 @@ received from a client.<a href="#section-4.3-1" class="pilcrow">¶</a></p>
 RCODE=4 (NotImp) unless they have a specific local reason to respond
 differently, such as a need to support clients that are known to depend
 on ANY queries. In such circumstances they <span class="bcp14">MAY</span> respond using RRSets
-that they already hold in their caches. They <span class="bcp14">MUST NOT</span> send a NODATA
-response simply because their caches hold no RRSets for the QNAME.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+that they already hold in their caches. If their caches hold no RRSets
+for the QNAME, they <span class="bcp14">SHOULD</span> respond with RCODE=4 (NotImp). They <span class="bcp14">MUST NOT</span>
+send a NODATA response unless they know that no RRSet of any type exists
+at the QNAME.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.3-3">If the query included an OPT RR <span>[<a href="#RFC6891" class="cite xref">RFC6891</a>]</span>, a response with RCODE=4
 (NotImp) <span class="bcp14">SHOULD</span> include the Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span> INFO-CODE
 21 (Not Supported), to distinguish a deliberate choice not to support
@@ -1398,8 +1400,8 @@ from the correct response for an empty non-terminal name, and a
 resolver that caches it could conclude that no RRSets of any type
 exist at that name.<a href="#section-4.4-3" class="pilcrow">¶</a></p>
 <p id="section-4.4-4">An ANY query for a name that has been delegated to other servers is
-answered with a referral, as it would be for any other QTYPE, including
-any glue that <span>[<a href="#RFC9471" class="cite xref">RFC9471</a>]</span> requires.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
+answered with a referral, as it would be for any other QTYPE, with glue
+as specified in <span>[<a href="#RFC9471" class="cite xref">RFC9471</a>]</span>.<a href="#section-4.4-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="servers-with-both-roles">
@@ -1423,7 +1425,11 @@ others.<a href="#section-4.5-1" class="pilcrow">¶</a></p>
 <p id="section-5-1"><span><a href="https://rfc-editor.org/rfc/rfc1034#section-3.7.1" class="relref">Section 3.7.1</a> of [<a href="#RFC1034" class="cite xref">RFC1034</a>]</span> and <span><a href="https://rfc-editor.org/rfc/rfc1035#section-3.2.3" class="relref">Section 3.2.3</a> of [<a href="#RFC1035" class="cite xref">RFC1035</a>]</span> define
 QTYPE 255 as matching, or requesting, all records. <span><a href="https://rfc-editor.org/rfc/rfc1034#section-4.3.2" class="relref">Section 4.3.2</a> of [<a href="#RFC1034" class="cite xref">RFC1034</a>]</span> specifies how a server finds them. This document updates
 those specifications such that recursive resolvers are no longer
-expected to answer ANY queries.<a href="#section-5-1" class="pilcrow">¶</a></p>
+expected to answer ANY queries. A recursive resolver that follows the
+advice in <a href="#resolvers" class="auto internal xref">Section 4.3</a> sends its response without applying the
+algorithm in <span><a href="https://rfc-editor.org/rfc/rfc1034#section-4.3.2" class="relref">Section 4.3.2</a> of [<a href="#RFC1034" class="cite xref">RFC1034</a>]</span>. That algorithm is unchanged
+for authoritative servers, other than as already updated by
+<span>[<a href="#RFC8482" class="cite xref">RFC8482</a>]</span>.<a href="#section-5-1" class="pilcrow">¶</a></p>
 <p id="section-5-2"><span><a href="https://rfc-editor.org/rfc/rfc8482#section-4" class="relref">Section 4</a> of [<a href="#RFC8482" class="cite xref">RFC8482</a>]</span> describes optional behaviour for DNS
 responders. This document recommends that behaviour for authoritative
 servers and recommends a different response, RCODE=4 (NotImp), for
@@ -1434,8 +1440,9 @@ recursive resolvers do not send ANY queries.<a href="#section-5-2" class="pilcro
 to queries for unimplemented Meta-RR types, but not for other
 unimplemented types. <span><a href="https://rfc-editor.org/rfc/rfc6895#section-3.1" class="relref">Section 3.1</a> of [<a href="#RFC6895" class="cite xref">RFC6895</a>]</span> classifies ANY as a
 QTYPE and not as a Meta-TYPE. This document updates <span>[<a href="#RFC8906" class="cite xref">RFC8906</a>]</span> to
-allow RCODE=4 (NotImp) in response to ANY queries. The treatment of
-other QTYPEs is unchanged.<a href="#section-5-3" class="pilcrow">¶</a></p>
+allow RCODE=4 (NotImp) in response to ANY queries. <a href="#guidance" class="auto internal xref">Section 4</a>
+describes which servers should make use of that. The treatment of other
+QTYPEs is unchanged.<a href="#section-5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="security-considerations">
@@ -1459,10 +1466,15 @@ receive more queries as a result, since a recursive resolver might
 repeat the query to every server for the zone and has no answer to
 cache. An attacker could use this to increase the load on those
 servers. The advice in <a href="#authoritative" class="auto internal xref">Section 4.4</a> avoids this.<a href="#section-6-3" class="pilcrow">¶</a></p>
-<p id="section-6-4">ANY queries can be used to inspect the cache of a recursive server,
+<p id="section-6-4">A stub resolver that receives RCODE=4 (NotImp) might similarly repeat
+the query to each of the recursive resolvers that it has been configured
+to use. The number of extra queries is limited by the number of those
+resolvers, and none of them result in queries to authoritative servers
+if the resolvers follow the advice in <a href="#resolvers" class="auto internal xref">Section 4.3</a>.<a href="#section-6-4" class="pilcrow">¶</a></p>
+<p id="section-6-5">ANY queries can be used to inspect the cache of a recursive server,
 and this might provide insight into query patterns for users of
 that recursive server; this ability might present privacy concerns
-that are mitigated by the advice in <a href="#resolvers" class="auto internal xref">Section 4.3</a>.<a href="#section-6-4" class="pilcrow">¶</a></p>
+that are mitigated by the advice in <a href="#resolvers" class="auto internal xref">Section 4.3</a>.<a href="#section-6-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="iana-considerations">
@@ -1627,12 +1639,17 @@ the ANY queries that it sent to the authoritative servers were counted.<a href="
         </tbody>
       </table>
 <p id="appendix-A-4">When the response was NotImp, both resolvers tried all four servers.
-Neither had an answer to cache for later queries. When the query was
-repeated 1.5 seconds later, BIND 9 tried all four servers again. Unbound
-answered repeated queries with SERVFAIL for around five seconds, and
-then tried again. When the response contained an RRSet, both resolvers
-answered repeated queries from the cache.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
-<p id="appendix-A-5">Other resolvers, other versions and other configurations might behave
+BIND 9 sent one query to each. Unbound sent ten to each, half of them
+without an OPT RR, all for the same QNAME. Neither resolver obtained an
+answer to the ANY query that it could cache. When the client query was
+repeated 1.5 seconds later, BIND 9 tried all four servers again, while
+Unbound continued to respond with SERVFAIL for around five seconds
+without sending any more queries. After that, Unbound responded with an A
+RRSet, if it had one in its cache for the QNAME. If it did not, it
+queried all four servers again.<a href="#appendix-A-4" class="pilcrow">¶</a></p>
+<p id="appendix-A-5">When the response contained an RRSet, both resolvers answered repeated
+queries from the cache.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
+<p id="appendix-A-6">Other resolvers, other versions and other configurations might behave
 differently. These results are nevertheless enough to suggest that if
 authoritative servers used NotImp today, the number of ANY queries they
 receive from recursive resolvers would increase. A recursive resolver
@@ -1642,7 +1659,7 @@ that receives NotImp might repeat the query to the other recursive
 resolvers that it has been configured to use, but there are usually few
 of those. At least one large public recursive resolver already responds
 in this way, and includes the Extended DNS Error recommended in
-<a href="#resolvers" class="auto internal xref">Section 4.3</a>.<a href="#appendix-A-5" class="pilcrow">¶</a></p>
+<a href="#resolvers" class="auto internal xref">Section 4.3</a>.<a href="#appendix-A-6" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="change-history">
