@@ -193,14 +193,16 @@ advice might change in the future, once few recursive resolvers send
 ANY queries.
 
 Authoritative servers MUST NOT send a NODATA response to an ANY query
-if any RRSet exists at the QNAME. Such a response is indistinguishable
+if any RRSet exists at the QNAME in the zone from which they are
+answering. Such a response is indistinguishable
 from the correct response for an empty non-terminal name, and a
 resolver that caches it could conclude that no RRSets of any type
 exist at that name.
 
-An ANY query for a name that has been delegated to other servers is
-answered with a referral, as it would be for any other QTYPE, with glue
-as specified in {{!RFC9471}}.
+Authoritative servers MUST respond to an ANY query for a name that has
+been delegated to other servers with a referral, as they would for any
+other data type, with glue as specified in {{!RFC9471}}. The minimal
+responses described in {{!RFC8482}} do not apply to such names.
 
 ## Servers with Both Roles
 
@@ -274,8 +276,9 @@ that are mitigated by the advice in {{resolvers}}.
 The IANA is directed to update the entry for type 255 in the "Resource
 Record (RR) TYPEs" registry of the "Domain Name System (DNS)
 Parameters" registry group to add this document to the list of
-references, and to update the TYPE column to include the keyword "ANY",
-which is also used in {{!RFC6895}}. The updated entry is as follows:
+references, and to add the keyword "ANY" to the TYPE column in parentheses,
+as in {{!RFC6895}}. This is an annotation, and not the assignment of a
+new mnemonic. The updated entry is as follows:
 
 | TYPE  | Value  | Meaning  | Reference  |
 | ----  | -----  | -----    | -----      |
@@ -293,8 +296,8 @@ describes tests that show a similar effect with the existing RCODE=4
 (NotImp), for two widely used recursive resolvers.
 
 The tests were made in December 2026 using packaged versions of BIND
-9 (9.18.39) and Unbound (1.19.2). Each resolver was configured to send
-queries for a test zone to four authoritative servers, which all
+9 (9.18.39) and Unbound (1.19.2). Each resolver followed a delegation
+from a test root zone to four authoritative servers, which all
 responded to ANY queries in the same way. Neither resolver was
 validating. Other settings that affect retries and caching were left at
 their default values. A single ANY query was sent to each resolver, and
@@ -304,7 +307,7 @@ the ANY queries that it sent to the authoritative servers were counted.
 | ---- | ---- | ---- | ---- |
 | NotImp | 4 | 40 | SERVFAIL |
 | Synthesised HINFO RRSet | 1 | 1 | NOERROR |
-| Single existing RRSet | 1 | 1 | NOERROR |
+| Single existing RRSet (A) | 1 | 1 | NOERROR |
 {: title="ANY queries sent upstream for one client query"}
 
 When the response was NotImp, both resolvers tried all four servers.
