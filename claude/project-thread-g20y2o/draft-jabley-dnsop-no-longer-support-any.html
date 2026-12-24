@@ -1370,7 +1370,7 @@ on ANY queries. In such circumstances they <span class="bcp14">MAY</span> respon
 that they already hold in their caches. If their caches hold no RRSets
 for the QNAME, they <span class="bcp14">SHOULD</span> respond with RCODE=4 (NotImp). They <span class="bcp14">MUST NOT</span>
 send a NODATA response unless they know that no RRSet of any type exists
-at the QNAME.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+at the QNAME, i.e. the QNAME matches an empty non-terminal.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.3-3">If the query included an OPT RR <span>[<a href="#RFC6891" class="cite xref">RFC6891</a>]</span>, a response with RCODE=4
 (NotImp) <span class="bcp14">SHOULD</span> include the Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span> INFO-CODE
 21 (Not Supported), to distinguish a deliberate choice not to support
