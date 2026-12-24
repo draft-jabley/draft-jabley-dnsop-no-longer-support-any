@@ -1,0 +1,61 @@
+#!/bin/sh
+#
+# fetch: write the text of the documents and sections listed in the file
+# given to standard output. Fails if a document cannot be fetched or a
+# section cannot be found, rather than leave the reviewer guessing.
+#
+# usage: fetch sources
+
+set -u
+
+[ $# -eq 1 ] || {
+  echo "usage: fetch sources" >&2
+  exit 2
+}
+
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+grep -v '^#' "$1" >"$tmp/list"
+while read -r doc sections
+do
+  case $doc in
+    rfc*)
+      url=https://www.rfc-editor.org/rfc/$doc.txt
+      ;;
+
+    *)
+      url=https://www.ietf.org/archive/id/$doc.txt
+      ;;
+  esac
+  curl -fsSL --retry 3 --max-time 60 -o "$tmp/doc" "$url" </dev/null || {
+    echo "fetch: could not fetch $url" >&2
+    exit 1
+  }
+  # Page breaks and the headers and footers around them.
+  tr -d '\r\f' <"$tmp/doc" | grep -Ev '\[Page [0-9]+\]$|^(RFC [0-9]+|Internet-Draft) .*[0-9]{4}$' |
+    cat -s >"$tmp/text"
+  if [ -z "$sections" ]; then
+    printf '\n----- %s -----\n\n' "$doc"
+    cat "$tmp/text"
+    continue
+  fi
+  for s in $sections
+  do
+    printf '\n----- %s, Section %s -----\n\n' "$doc" "$s"
+    # A heading starts in the first column. The section ends at the next
+    # heading that is not one of its subsections.
+    awk -v s="$s" '
+      /^([0-9]+\.)+[0-9]*[ \t]|^[0-9]+(\.[0-9]+)*[ \t]+[-A-Z]|^Appendix |^[A-Z]\.[0-9]*\.? |^(Authors?|Acknowledg|References|Normative|Full Copyright)/ {
+        n = $1
+        sub(/\.$/, "", n)
+        on = (n == s || index(n, s ".") == 1)
+      }
+      on' "$tmp/text" >"$tmp/section"
+    [ "$(wc -l <"$tmp/section")" -gt 3 ] || {
+      echo "fetch: no section $s in $doc" >&2
+      exit 1
+    }
+    cat "$tmp/section"
+  done
+done <"$tmp/list"
