@@ -1,8 +1,8 @@
 ---
 title: "Continuing to Reduce Support for ANY Queries in the DNS"
-#abbrev: "TODO - Abbreviation"
+abbrev: "Reducing Support for ANY Queries"
 category: std
-updates: RFC 1034, RFC 1035, RFC 8482
+updates: RFC 1034, RFC 1035, RFC 8482, RFC 8906
 
 docname: draft-jabley-dnsop-no-longer-support-any-latest
 submissiontype: IETF  # also: "independent", "editorial", "IAB", or "IRTF"
@@ -52,6 +52,8 @@ are handled makes them at best an unreliable signal. This document
 continues a careful and gradual process of dropping support for
 QTYPE=ANY from the DNS.
 
+This document updates RFC 1034, RFC 1035, RFC 8482 and RFC 8906.
+
 --- middle
 
 # Introduction
@@ -72,14 +74,17 @@ above and below the zone cut).
 {{!RFC8482}} recognises that server operators have reasons to provide
 minimal responses to queries with QTYPE=ANY ("ANY queries"), and
 provides a number of allowable strategies that can be used. Mechanisms
-described in {{!RFC8482}} have been broadly implemented with no
-known negative consequences for end users. A consequence of that
+described in {{!RFC8482}} have been broadly implemented with few
+reported problems for end users. A consequence of that
 experience is that it is now even harder to predict the type of
-response any particular server night provide to an ANY query, and
+response any particular server might provide to an ANY query, and
 consequently even more difficult to interpret the response.
 
 This document continues the careful and gradual process of dropping
-support for ANY queries from the DNS.
+support for ANY queries from the DNS. It advises recursive resolvers
+to stop sending and answering ANY queries, and authoritative servers to
+keep giving minimal answers until that has happened. The reasons for
+taking those steps in that order are described in {{notimp}}.
 
 
 # Terminology
@@ -87,7 +92,9 @@ support for ANY queries from the DNS.
 {::boilerplate bcp14-tagged}
 
 This document assumes familiarity with DNS-specific terminology as
-described in {{!RFC9499}}.
+described in {{!RFC9499}}. In particular, the terms "stub resolver",
+"recursive resolver", "authoritative server", "forwarder", "referral"
+and "NODATA" are used as they are defined there.
 
 This document uses the phrase "ANY query" to mean a query with
 QTYPE=ANY and QCLASS=IN.
@@ -102,7 +109,7 @@ techniques and tools.
 
 It is also possible that software exists that sends ANY queries and
 expects a particular type of response, e.g. a response with a
-particular RCODE, and that an abrupt behave in server behaviour
+particular RCODE, and that an abrupt change in server behaviour
 might have negative consequences. Such scenarios do not seem
 outlandish, and being able to adapt to such situations when they
 come to light unexpectedly while remaining consistent with Internet
@@ -134,38 +141,93 @@ first step on a path towards deprecation of ANY queries, and provides
 a second step in the same direction. The journey will continue.
 
 
-# Updated Guidance on the Use of ANY Queries
+# Updated Guidance on the Use of ANY Queries {#guidance}
 
-## Do not send ANY queries without good reason
+## New Protocols
 
-New protocols developed at the IETF SHOULD NOT incorporate ANY
-queries unless the operational consequences of ambiguous behaviour
-and inconsistent implementation are thoroughly understood and
-documented.
+New protocols MUST NOT make use of ANY queries.
 
-DNS clients SHOULD NOT send ANY queries without a thorough understanding
-of their limitations. DNS clients SHOULD NOT rely upon any particular
-interpretation of a response to an ANY query unless the specific
-behaviour of the system sending the response is known and predictable.
-DNS clients MUST NOT assume that this is the situation when sending
-queries to arbitrary destinations on the Internet.
+## Applications and Stub Resolvers
 
-DNS clients MAY send ANY queries for the purposes of troubleshooting
-or gathering diagnostic information.
+Applications and stub resolvers SHOULD NOT send ANY queries, and MUST
+NOT rely upon any particular interpretation of a response to an ANY
+query.
 
-## Do not respond to ANY queries without good reason
+Diagnostic tools MAY send ANY queries for the purposes of
+troubleshooting or gathering diagnostic information.
 
-DNS servers SHOULD respond to ANY queries with RCODE = 4 (NOTIMPL)
-unless they have a specific local reason to respond differently.
-In such circumstances, DNS servers MAY respond following their
-interpretation of {{!RFC1034}} and {{!RFC1035}} or with a minimal
-response as described in {{!RFC8482}}.
+## Recursive Resolvers {#resolvers}
 
-DNS servers that do not support ANY queries MAY include an Extended
-DNS Error (EDE) {{!RFC8914}} in the response of type TBA in order
-to explain further the nature of the response, e.g. as an aid to
-troubleshooting. Details of the registration of EDE type TBA can
-be found in {{ede_iana}}.
+Recursive resolvers and forwarders MUST NOT send ANY queries to other
+DNS servers, whether on their own behalf or in order to answer a query
+received from a client.
+
+Recursive resolvers and forwarders SHOULD respond to ANY queries with
+RCODE=4 (NotImp) unless they have a specific local reason to respond
+differently, such as a need to support clients that are known to depend
+on ANY queries. In such circumstances they MAY respond using RRSets
+that they already hold in their caches. They MUST NOT send a NODATA
+response simply because their caches hold no RRSets for the QNAME.
+
+If the query included an OPT RR {{!RFC6891}}, a response with RCODE=4
+(NotImp) SHOULD include the Extended DNS Error {{!RFC8914}} INFO-CODE
+21 (Not Supported), to distinguish a deliberate choice not to support
+ANY queries from other kinds of failure.
+
+## Authoritative Servers {#authoritative}
+
+Authoritative servers SHOULD respond to ANY queries with a minimal
+response as described in {{Section 4 of !RFC8482}}. They MAY instead
+follow their interpretation of {{!RFC1034}} and {{!RFC1035}}, for
+example for queries received over a transport other than UDP, as
+described in {{Section 4.4 of !RFC8482}}.
+
+Authoritative servers SHOULD NOT respond to ANY queries with RCODE=4
+(NotImp), or with any other RCODE that they would not use in response
+to a query for the same QNAME with a different QTYPE. Recursive
+resolvers that do not follow the advice in {{resolvers}} can be
+expected to repeat such queries, as described in {{notimp}}. This
+advice might change in the future, once few recursive resolvers send
+ANY queries.
+
+Authoritative servers MUST NOT send a NODATA response to an ANY query
+if any RRSet exists at the QNAME. Such a response is indistinguishable
+from the correct response for an empty non-terminal name, and a
+resolver that caches it could conclude that no RRSets of any type
+exist at that name.
+
+An ANY query for a name that has been delegated to other servers is
+answered with a referral, as it would be for any other QTYPE, including
+any glue that {{!RFC9471}} requires.
+
+## Servers with Both Roles
+
+A server that is both a recursive resolver and an authoritative server
+follows the advice in {{authoritative}} for names in the zones for
+which it is authoritative, and the advice in {{resolvers}} for all
+others.
+
+# Updates to Existing Specifications {#updates}
+
+{{Section 3.7.1 of !RFC1034}} and {{Section 3.2.3 of !RFC1035}} define
+QTYPE 255 as matching, or requesting, all records. {{Section 4.3.2 of
+!RFC1034}} specifies how a server finds them. This document updates
+those specifications such that recursive resolvers are no longer
+expected to answer ANY queries.
+
+{{Section 4 of !RFC8482}} describes optional behaviour for DNS
+responders. This document recommends that behaviour for authoritative
+servers and recommends a different response, RCODE=4 (NotImp), for
+recursive resolvers. {{Section 5 of !RFC8482}} describes optional
+behaviour for DNS initiators. This document adds the requirement that
+recursive resolvers do not send ANY queries.
+
+{{Sections 3.1.2 and 7 of !RFC8906}} allow RCODE=4 (NotImp) in response
+to queries for unimplemented Meta-RR types, but not for other
+unimplemented types. {{Section 3.1 of !RFC6895}} classifies ANY as a
+QTYPE and not as a Meta-TYPE. This document updates {{!RFC8906}} to
+allow RCODE=4 (NotImp) in response to ANY queries. The treatment of
+other QTYPEs is unchanged.
 
 # Security Considerations
 
@@ -179,44 +241,112 @@ problem.
 ANY queries can be expensive to process on some authoritative DNS
 servers, and hence a volumetric attack against such a server with
 QTYPE=ANY has the potential to consume more resources than an attack
-that uses other QTYPEs. By dropping support for ANY queries, a
-server operator might well reduce the impact of attack traffic.
+that uses other QTYPEs. The minimal responses recommended for
+authoritative servers in {{authoritative}} reduce that cost.
+
+An authoritative server that responds to ANY queries with an error can
+receive more queries as a result, since a recursive resolver might
+repeat the query to every server for the zone and has no answer to
+cache. An attacker could use this to increase the load on those
+servers. The advice in {{authoritative}} avoids this.
 
 ANY queries can be used to inspect the cache of a recursive server,
 and this might provide insight into query patterns for users of
 that recursive server; this ability might present privacy concerns
-that could be mitigated by dropping support for ANY queries.
+that are mitigated by the advice in {{resolvers}}.
 
 
 # IANA Considerations
 
-## Update References for RRType 255
-
-The IANA is directed to update the "Resource Record (RR) TYPEs"
-subregistry of the "Domain Name System (DNS) Parameters" registry
-entry for type 255 to append this document to the list of references,
-and to update the TYPE column to reflect the direction in {{!RFC6895}}.
+The IANA is directed to update the entry for type 255 in the "Resource
+Record (RR) TYPEs" registry of the "Domain Name System (DNS)
+Parameters" registry group to add this document to the list of
+references, and to update the TYPE column to include the keyword "ANY",
+which is also used in {{!RFC6895}}. The updated entry is as follows:
 
 | TYPE  | Value  | Meaning  | Reference  |
 | ----  | -----  | -----    | -----      |
-| * (ANY)  | 255    | A request for some or all records the server has available | {{!RFC1034}}{{!RFC6895}}{{!RFC8482}}[this document]  |
-
-## Registration of Extended DNS Error Code {#ede_iana}
-
-The IANA is directed to assign an INFO-CODE code-point from the
-"Extended DNS Error Codes" subregistry of the "Domain Name Systems
-(DNS) Paramters" registry and to record the assignment in the
-registry as follows:
-
-| INFO-CODE  | Purpose  | Reference  |
-| ---------  | -------  | ---------  |
-| TBA        | ANY queries are not supported on this nameserver  | [this document]  |
-
+| * (ANY)  | 255    | A request for some or all records the server has available | {{!RFC1035}}{{!RFC6895}}{{!RFC8482}}[this document]  |
 
 --- back
+
+# Resolver Behaviour on Receiving NotImp {#notimp}
+
+{{Section 3 of RFC8482}} describes an earlier proposal to use a new RCODE
+to signal that ANY queries were not supported. It was not adopted
+because resolvers that received an unknown RCODE would send the same
+query to every authoritative server for the zone. This appendix
+describes tests that show a similar effect with the existing RCODE=4
+(NotImp), for two widely used recursive resolvers.
+
+The tests were made in December 2026 using packaged versions of BIND
+9 (9.18.39) and Unbound (1.19.2). Each resolver was configured to send
+queries for a test zone to four authoritative servers, which all
+responded to ANY queries in the same way. Neither resolver was
+validating. Other settings that affect retries and caching were left at
+their default values. A single ANY query was sent to each resolver, and
+the ANY queries that it sent to the authoritative servers were counted.
+
+| Authoritative response | BIND 9 | Unbound | RCODE sent to client |
+| ---- | ---- | ---- | ---- |
+| NotImp | 4 | 40 | SERVFAIL |
+| Synthesised HINFO RRSet | 1 | 1 | NOERROR |
+| Single existing RRSet | 1 | 1 | NOERROR |
+{: title="ANY queries sent upstream for one client query"}
+
+When the response was NotImp, both resolvers tried all four servers.
+Neither had an answer to cache for later queries. When the query was
+repeated 1.5 seconds later, BIND 9 tried all four servers again. Unbound
+answered repeated queries with SERVFAIL for around five seconds, and
+then tried again. When the response contained an RRSet, both resolvers
+answered repeated queries from the cache.
+
+Other resolvers, other versions and other configurations might behave
+differently. These results are nevertheless enough to suggest that if
+authoritative servers used NotImp today, the number of ANY queries they
+receive from recursive resolvers would increase. A recursive resolver
+that answers ANY queries with NotImp itself, without sending any queries,
+does not cause this problem for authoritative servers. A stub resolver
+that receives NotImp might repeat the query to the other recursive
+resolvers that it has been configured to use, but there are usually few
+of those. At least one large public recursive resolver already responds
+in this way, and includes the Extended DNS Error recommended in
+{{resolvers}}.
+
+# Change History
+
+This section is intended to be removed before publication.
+
+## draft-jabley-dnsop-no-longer-support-any-01
+
+Separated the guidance for new protocols, applications and stub
+resolvers, recursive resolvers, and authoritative servers. Recursive
+resolvers are now advised to stop sending ANY queries and to answer them
+with NotImp. Authoritative servers are advised to keep using the
+minimal responses in RFC 8482, and not to use NotImp or NODATA. Added an
+appendix with test results that explain why.
+
+Changed the advice on using ANY queries in new protocols from SHOULD NOT
+to MUST NOT.
+
+Described the changes made to each of the documents updated, and added
+RFC 8906 to the list.
+
+Removed the registration of a new Extended DNS Error code, since the
+existing code 21 (Not Supported) is sufficient. Corrected the references
+in the registry entry for type 255.
 
 # Acknowledgments
 {:numbered="false"}
 
 Your name here, etc.
 
+This document was prepared with the help of two AI tools. Claude Code
+(Claude Opus 5.6, Anthropic) was used to explore ideas, to research
+prior work, to run the tests described in {{notimp}}, to check
+statements about other documents and IANA registries, and to check the
+document for internal consistency. Lumo (Lumo Max 2.0, Proton) was used
+for an independent review of the document before submission. The text was
+written and edited by the authors and by both tools, and it is difficult
+to assess precisely how much each contributed. The authors reviewed the
+final text and are responsible for its content.
