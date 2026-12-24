@@ -1370,7 +1370,7 @@ on ANY queries. In such circumstances they <span class="bcp14">MAY</span> respon
 that they already hold in their caches. If their caches hold no RRSets
 for the QNAME, they <span class="bcp14">SHOULD</span> respond with RCODE=4 (NotImp). They <span class="bcp14">MUST NOT</span>
 send a NODATA response unless they know that no RRSet of any type exists
-at the QNAME.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
+at the QNAME, i.e. the QNAME matches an empty non-terminal.<a href="#section-4.3-2" class="pilcrow">¶</a></p>
 <p id="section-4.3-3">If the query included an OPT RR <span>[<a href="#RFC6891" class="cite xref">RFC6891</a>]</span>, a response with RCODE=4
 (NotImp) <span class="bcp14">SHOULD</span> include the Extended DNS Error <span>[<a href="#RFC8914" class="cite xref">RFC8914</a>]</span> INFO-CODE
 21 (Not Supported), to distinguish a deliberate choice not to support
@@ -1698,7 +1698,12 @@ in the registry entry for type 255.<a href="#appendix-B.1-4" class="pilcrow">¶<
       <h2 id="name-acknowledgments">
 <a href="#name-acknowledgments" class="section-name selfRef">Acknowledgments</a>
       </h2>
-<p id="appendix-C-1">Your name here, etc.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
+<p id="appendix-C-1">Robert Edmonds asked how resolvers would react to NotImp, pointed out
+the conflict with RFC 8906 and suggested separate guidance for each kind
+of DNS software. Ondřej Surý suggested dealing with recursive resolvers
+first, and explained why NODATA is not a safe response. Ray Bellis,
+Shumon Huque, Evan Hunt, Michael Richardson and Andrew Sullivan also
+provided helpful comments on the dnsop mailing list and at IETF 127.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 <p id="appendix-C-2">This document was prepared with the help of two AI tools. Claude Code
 (Claude Opus 5.6, Anthropic) was used to explore ideas, to research
 prior work, to run the tests described in <a href="#notimp" class="auto internal xref">Appendix A</a>, to check
